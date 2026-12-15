@@ -4,8 +4,8 @@ import { ok, created } from '../../utils/respond.js';
 import { need } from '../../utils/validate.js';
 import { User, hashPassword } from '../users/user.model.js';
 import { signAccessToken } from './token.service.js';
-
 // POST /api/auth/setup -> sirf PEHLA user (super admin). Baad me 403.
+
 export const setup = asyncHandler(async (req, res) => {
     need(req.body, ['name', 'email', 'password']);
     const { name, email, password } = req.body;
@@ -19,7 +19,6 @@ export const setup = asyncHandler(async (req, res) => {
     });
     created(res, { user }, 'Super admin ban gaya');
 });
-
 // POST /api/auth/login
 export const login = asyncHandler(async (req, res) => {
     need(req.body, ['email', 'password']);
@@ -31,12 +30,8 @@ export const login = asyncHandler(async (req, res) => {
     if (!valid) throw new ApiError(401, 'Invlaid Credentials');
     user.lastLoginAt = new Date();
     await user.save();
-
-    const tokens = await issueTokenPair(user, req);
-    ok(res, { ...tokens, user }, 'Login successful');
+    ok(res, { accessToken: signAccessToken(user), user }, 'Login successful');
 });
-
-
 // GET /api/auth/me
 export const me = asyncHandler(async (req, res) => {
     ok(res, { user: req.user });
